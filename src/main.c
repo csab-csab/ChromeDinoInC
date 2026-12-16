@@ -3,19 +3,26 @@
 #include <avr/interrupt.h>
 
 #include "TYPE_ALIASES.h"
+#include "time.h"
 
+//time between frame updates in milliseconds
+static const ul frame_delay = 33;
+static ul last_frame_time = 0;
 
-static const ul frame_delay = 250;
+//LED blink test for non-blocking timer
+static ul last_toggle = 0;
 
-
-
-static void setup(void) {
+static void init(void) {
     //we will use the built-in LED to check when the button is on
     DDRB = DDRB | (1 << DDB5);
 
     //configure Data Direction register 6 (arduino maps pin 6 to this, to read mode (0))
     //this is used to read the jump button input
     DDRD = DDRD & ~(1 << DDD6);
+
+    timer0_init();
+
+
 }
 
 //static to prevent other .c files from being able to access
@@ -29,7 +36,9 @@ static int button_state(void) {
 }
 
 int main(void) {
-    setup();
+    init();
+
+
 
     while (1) {
 
@@ -38,7 +47,20 @@ int main(void) {
 
         }
         else if (button_state() == 0 ) {
-            PORTB &= ~(1 << PORTB5);
+            // PORTB &= ~(1 << PORTB5);
         }
+
+        //30fps(33ms frame_delay) game loop
+        if (get_millis()-last_frame_time >= frame_delay) {
+            last_frame_time = get_millis();
+
+            if (get_millis()-last_toggle > 500) {
+                last_toggle = get_millis();
+                PORTB ^= (1 << PORTB5);
+            }
+
+        }
+
+
     }
 }
