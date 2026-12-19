@@ -2,10 +2,17 @@
 #include <avr/interrupt.h>
 #include "TYPE_ALIASES.h"
 
+/*ATmega328p runs at 16mhz per second. (16, 000, 000 ticks per second) so 16,000,000 * 0.001s = 16,000 ticks per ms.
+ * To fit it into 255 (8-bit number that our timer TCNT 0 Register can hold)
+ * we use prescaler of 64 (16,000 / 64 = 250 so it fits). Timer starts from 0 to 249.
+ * Triggers interrupt on tick 249; interrupt every ms.*/
+
+
 //Static so other C files cant modify time_millis
 //Volatile to prevent CPU caching
 static volatile ul time_millis = 0;
 
+//Interrupt Service Routine
 ISR(TIMER0_COMPA_vect) {
     time_millis++;
 }
@@ -13,7 +20,7 @@ ISR(TIMER0_COMPA_vect) {
 //Initialise timer registers for get_millis()
 void timer0_init(void) {
     //TCCR0A Timer/Counter Control register, selects counting mode
-    //Set WGM01 bit to 1 to enable CTC mode and Set WGM00 bit to 0 to enable CTC mode
+    //Set WGM01 bit to 1 to enable CTC (Clear timer on compare match) mode and Set WGM00 bit to 0 to enable CTC mode
     TCCR0A |= (1 << WGM01);
     TCCR0A &= ~(1 << WGM00);
 
