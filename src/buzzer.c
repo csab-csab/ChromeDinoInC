@@ -14,6 +14,7 @@
 //Use 16-bit timer (timer1); driving passive buzzer with exact square-wave audio frequencies0x00
 //Instead of triggering an interrupt, we let timer 1 toggle physical output pin directly, this means we use 0 cpu cycles
 //playing audio once configured
+//This is because the timer is a separate circuit; it does not involve the cpu, other than initialising it
 void buzzer_init(void) {
 
     //Sets arduino pin 9 as output for our timer1
