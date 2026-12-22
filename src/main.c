@@ -4,7 +4,8 @@
 
 #include "TYPE_ALIASES.h"
 #include "time.h"
-#include "buzzer.h"
+#include "music.h"
+
 
 //time between frame updates in milliseconds
 static const ul frame_delay = 33;
@@ -22,7 +23,7 @@ static void init(void) {
     DDRD &= ~(1 << DDD6);
 
     timer0_init();
-    buzzer_init();
+    music_init();
 }
 
 //static to prevent other .c files from being able to access
@@ -50,15 +51,14 @@ int main(void) {
         if (get_millis()-last_frame_time >= frame_delay) {
             last_frame_time = get_millis();
 
+            update_song();
+
             //flash led on and off
             if (get_millis()-last_toggle > 500) {
                 last_toggle = get_millis();
                 PORTB ^= (1 << PORTB5);
-                play_tone(1000);
             }
-            else {
-                stop_tone();
-            }
+
 
         }
 
